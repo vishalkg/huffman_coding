@@ -1,9 +1,5 @@
 class PairingHeap {
 	
-	public void stub(){
-		System.out.println("Reached stub func");
-	}
-	
 	private PairNode root;
 	
 	public PairingHeap(){
@@ -33,20 +29,17 @@ class PairingHeap {
 		if (is_empty())
 			return null;
 		else{
-			Node x = new Node(0,-1);
-			x = root.get_node();
+			Node x = root.get_node();
 			if (root.get_left()==null) {
 				root = null;
 				return x;
 			}
 			root = root.get_left();
-			PairNode next = new PairNode(new Node(0,-1));
-			next = root.get_next();
+			PairNode next = root.get_next();
 			root.set_next(null);
 			root.set_prev(null);
 			while(next!=null){
-				PairNode temp = new PairNode(new Node(0,-1));
-				temp = next;
+				PairNode temp = next;
 				next = next.get_next();
 				temp.set_next(null);
 				temp.set_prev(null);

@@ -1,12 +1,8 @@
 class D_aryHeap {
 	
-	public void stub(){
-		System.out.println("Reached stub func");
-	}
-	
 	private Node[] data;
 	private int d;
-	public int heap_size;
+	private int heap_size;
 	
 	/** Constructor **/
 	public D_aryHeap(int num_nodes, int d){
@@ -14,6 +10,8 @@ class D_aryHeap {
 		this.d = d;
 		this.heap_size = 3;
 	}
+
+	public int getSize() { return heap_size; }
 	
 	public boolean is_empty() {
 		return (heap_size == 3);
@@ -40,8 +38,7 @@ class D_aryHeap {
 		if (is_empty())
 			return null;
 		else{
-			Node min_node = new Node(0,-1);
-			min_node = data[3];
+			Node min_node = data[3];
 			data[3] = data[heap_size-1];
 			heap_size--;
 			if (heap_size>3)
@@ -51,29 +48,29 @@ class D_aryHeap {
 	}
 	
 	private void manage_heap_upwards(int node_index) {
-		int parent_index;
-		Node temp = new Node(0,-1);
-		if (node_index!=3){
-			parent_index = get_parent_index(node_index);
-			if (data[parent_index].get_freq() >= data[node_index].get_freq()){
-				temp = data[parent_index];
+		while (node_index != 3) {
+			int parent_index = get_parent_index(node_index);
+			if (data[parent_index].get_freq() > data[node_index].get_freq()){
+				Node temp = data[parent_index];
 				data[parent_index] = data[node_index];
 				data[node_index] = temp;
-				manage_heap_upwards(parent_index);
+				node_index = parent_index;
+			} else {
+				break;
 			}
 		}
 	}
 
 	private void manage_heap_downwards(int node_index){
-		Node temp = new Node(0,-1);
-		int min_index;
-		if (get_k_child_index(node_index, 1)<heap_size){
-			min_index = get_min_child_index(node_index);
-			if (data[node_index].get_freq() >= data[min_index].get_freq()){
-				temp = data[min_index];
+		while (get_k_child_index(node_index, 1) < heap_size) {
+			int min_index = get_min_child_index(node_index);
+			if (data[node_index].get_freq() > data[min_index].get_freq()){
+				Node temp = data[min_index];
 				data[min_index] = data[node_index];
 				data[node_index] = temp;
-				manage_heap_downwards(min_index);
+				node_index = min_index;
+			} else {
+				break;
 			}
 		}
 	}

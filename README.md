@@ -25,11 +25,11 @@ Average Time: 1291.0
 
 It is found that 4-ary heap is the fastest. So later encoding is done using 4-ary heap.
 
-* encoder.java: Produces code_table.txt containing codes for all the unique messages; and encoded.bin, which is the binary file for the codes corresponding to the input file.
+* Encoder.java: Produces code_table.txt containing codes for all the unique messages; and encoded.bin, which is the binary file for the codes corresponding to the input file.
 
 Usage:
 ```
-~:src$ java encoder ../sample_input_large.txt 
+~:src$ java Encoder ../sample_input_large.txt 
 Reading input file ... 
 Building Freq Table ... 
 Building huffman tree... Done.
@@ -39,11 +39,11 @@ Generating encoded.bin .. Done.
 
 As a proof of concept, we will reconstruct our input using code_table.txt and encoded.bin
 
-* decoder.java: Takes in input encoded.bin and code_table.txt and produces decoded.txt which is exactly the same as sample_input_large.txt as used in encoder.
+* Decoder.java: Takes in input encoded.bin and code_table.txt and produces decoded.txt which is exactly the same as sample_input_large.txt as used in Encoder.
 
 Usage:
 ```
-~:src$ java decoder encoded.bin code_table.txt 
+~:src$ java Decoder encoded.bin code_table.txt 
 Building huffman tree from code_table.txt .. 
 Reading code_table.txt .. Done.
 Reading encoded.bin .. Done.

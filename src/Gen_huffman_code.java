@@ -9,15 +9,17 @@ import java.util.Collections;
 public class Gen_huffman_code {
 
 	public static int count;
-	public static void gen_codes(Node n, String code){
-		//System.out.println("Curr Node Freq: "+n.get_freq());
+	public static void gen_codes(Node n, StringBuilder code){
 		if (n.get_msg() != -1){
-			//System.out.println(n.get_msg()+"==>"+code);
 			return;
 		}
 		else{
-			gen_codes(n.get_left(),code+"0");
-			gen_codes(n.get_right(),code+"1");
+			code.append('0');
+			gen_codes(n.get_left(), code);
+			code.setLength(code.length() - 1);
+			code.append('1');
+			gen_codes(n.get_right(), code);
+			code.setLength(code.length() - 1);
 		}
 	}
 
@@ -32,22 +34,25 @@ public class Gen_huffman_code {
 			}
 		}
 
+		/** Handle single-symbol case **/
+		if (min_4Wayheap.getSize() == 4) {
+			Node leaf = min_4Wayheap.get_root();
+			Node internal = new Node(leaf.get_freq(), -1);
+			internal.set_left(leaf);
+			leaf.set_parent(internal);
+			return internal;
+		}
+
 		/** Now we have a min heap of trees having single nodes only	**
 		 ** Now we will combine all to build a single huffman tree		**/
-		while (min_4Wayheap.heap_size != 4){
+		while (min_4Wayheap.getSize() != 4){
 			Node internal = new Node(0,-1);
 			internal.set_left(min_4Wayheap.del_min());internal.get_left().set_parent(internal);
 			internal.set_right(min_4Wayheap.del_min());internal.get_right().set_parent(internal);
 			internal.set_freq(internal.get_left().get_freq()+internal.get_right().get_freq());
-			/**
-			System.out.println(internal.get_left().get_freq()+
-					":"+internal.get_left().get_msg()+
-					"|"+internal.get_right().get_freq()+
-					":"+internal.get_right().get_msg());
-			 **/
 			min_4Wayheap.insert(internal);
 		}
-		String code = "";
+		StringBuilder code = new StringBuilder();
 		gen_codes(min_4Wayheap.get_root(),code);
 		return min_4Wayheap.get_root();
 	}
@@ -63,6 +68,15 @@ public class Gen_huffman_code {
 			}
 		}
 
+		/** Handle single-symbol case **/
+		if (min_pairingheap.get_root().get_left()==null) {
+			Node leaf = min_pairingheap.get_root().get_node();
+			Node internal = new Node(leaf.get_freq(), -1);
+			internal.set_left(leaf);
+			leaf.set_parent(internal);
+			return internal;
+		}
+
 		/** Now we have a min pairing heap of trees having single nodes only	**
 		 ** Now we will combine all to build a single huffman tree				**/
 		while(min_pairingheap.get_root().get_left()!=null){
@@ -70,15 +84,9 @@ public class Gen_huffman_code {
 			internal.set_left(min_pairingheap.del_min());internal.get_left().set_parent(internal);
 			internal.set_right(min_pairingheap.del_min());internal.get_right().set_parent(internal);
 			internal.set_freq(internal.get_left().get_freq()+internal.get_right().get_freq());
-			/**
-			System.out.println(internal.get_left().get_freq()+
-					":"+internal.get_left().get_msg()+
-					"|"+internal.get_right().get_freq()+
-					":"+internal.get_right().get_msg());
-			 **/
 			min_pairingheap.insert(internal);
 		}
-		String code = "";
+		StringBuilder code = new StringBuilder();
 		gen_codes(min_pairingheap.get_root().get_node(),code);
 		return min_pairingheap.get_root().get_node();
 	}
@@ -94,27 +102,34 @@ public class Gen_huffman_code {
 			}
 		}
 
+		/** Handle single-symbol case **/
+		if (min_heap.getSize() == 1) {
+			Node leaf = min_heap.get_root();
+			Node internal = new Node(leaf.get_freq(), -1);
+			internal.set_left(leaf);
+			leaf.set_parent(internal);
+			return internal;
+		}
+
 		/** Now we have a min heap of trees having single nodes only	**
 		 ** Now we will combine all to build a single huffman tree		**/
-		while (min_heap.heap_size != 1){
+		while (min_heap.getSize() != 1){
 			Node internal = new Node(0,-1);
 			internal.set_left(min_heap.del_min());internal.get_left().set_parent(internal);
 			internal.set_right(min_heap.del_min());internal.get_right().set_parent(internal);
 			internal.set_freq(internal.get_left().get_freq()+internal.get_right().get_freq());
-			/**
-			System.out.println(internal.get_left().get_freq()+
-					":"+internal.get_left().get_msg()+
-					"|"+internal.get_right().get_freq()+
-					":"+internal.get_right().get_msg());
-			 **/
 			min_heap.insert(internal);
 		}
-		String code = "";
+		StringBuilder code = new StringBuilder();
 		gen_codes(min_heap.get_root(),code);
 		return min_heap.get_root();
 	}
 
 	public static int[] build_freq_table(ArrayList<Integer> freq_data){
+		count = 0;
+		if (freq_data.isEmpty()) {
+			return new int[0];
+		}
 		int[] freq_table = new int[Collections.max(freq_data)+1];
 		Arrays.fill(freq_table, 0);	
 		System.out.print("Building Freq Table ... ");
@@ -125,7 +140,6 @@ public class Gen_huffman_code {
 		return freq_table;
 	}
 	
-	@SuppressWarnings({ "resource", "unused" })
 	public static void main (String[] args) throws InterruptedException, IOException {
 
 		/**Read the input file and build the frequency table**/
@@ -135,13 +149,33 @@ public class Gen_huffman_code {
 			return;
 		}
 		input_file = new File(args[0]);
-		BufferedReader reader = new BufferedReader(new FileReader(input_file));
-		System.out.print("Reading input file ... ");
-		String line;
 		ArrayList<Integer> freq_data = new ArrayList<>();
-		while ((line = reader.readLine())!=null)
-			if (!line.equals(""))
-				freq_data.add(Integer.parseInt(line.toString()));
+		try (BufferedReader reader = new BufferedReader(new FileReader(input_file))) {
+			System.out.print("Reading input file ... ");
+			String line;
+			int lineNum = 0;
+			while ((line = reader.readLine())!=null) {
+				lineNum++;
+				if (!line.equals("")) {
+					try {
+						int val = Integer.parseInt(line.trim());
+						if (val < 0) {
+							System.out.println("Error: Negative value " + val + " at line " + lineNum + ". Only non-negative integers are supported.");
+							return;
+						}
+						freq_data.add(val);
+					} catch (NumberFormatException e) {
+						System.out.println("Error: Invalid integer \"" + line + "\" at line " + lineNum + ". Each line must contain a non-negative integer.");
+						return;
+					}
+				}
+			}
+		}
+
+		if (freq_data.isEmpty()) {
+			System.out.println("Input file is empty or contains no valid data.");
+			return;
+		}
 		
 		int[] freq_table = build_freq_table(freq_data);
 		System.out.print("Done.\n");
