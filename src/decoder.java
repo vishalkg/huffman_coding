@@ -33,19 +33,26 @@ public class decoder {
 
 	}
 
-	public static Node build_huffTree_using_codeTable_txt(String file) throws IOException {
-		Node huff = new Node(0,-1);
+	public static int build_huffTree_using_codeTable_txt(Node huff, String file) throws IOException {
+		int totalSymbols = 0;
 		System.out.print("Reading code_table.txt .. ");
 		File input = new File(file);
-		BufferedReader br = new BufferedReader(new FileReader(input));
-		String line;
-		while ((line = br.readLine())!=null){
-			int msg = Integer.parseInt(line.split(" ")[0]);
-			String code = line.split(" ")[1];
-			add_node(huff,msg,code);
+		try (BufferedReader br = new BufferedReader(new FileReader(input))) {
+			String line;
+			boolean firstLine = true;
+			while ((line = br.readLine())!=null){
+				if (firstLine) {
+					totalSymbols = Integer.parseInt(line.trim());
+					firstLine = false;
+					continue;
+				}
+				String[] parts = line.split(" ");
+				int msg = Integer.parseInt(parts[0]);
+				String code = parts[1];
+				add_node(huff,msg,code);
+			}
 		}
-		br.close();
-		return huff;
+		return totalSymbols;
 	}
 
 	public static void main(String[] args) throws IOException {
@@ -59,7 +66,8 @@ public class decoder {
 		}
 		
 		System.out.print("Building huffman tree from code_table.txt .. \n");
-		Node huffman_tree = build_huffTree_using_codeTable_txt(args[1]);
+		Node huffman_tree = new Node(0,-1);
+		int totalSymbols = build_huffTree_using_codeTable_txt(huffman_tree, args[1]);
 		System.out.print("Done.\n");
 
 		System.out.print("Reading encoded.bin .. ");
@@ -70,25 +78,45 @@ public class decoder {
 		File decoded = new File("decoded.txt");
 		BufferedWriter output = new BufferedWriter(new FileWriter(decoded));
 		Node curr = huffman_tree;
-		for (int i=0;i<code_bin.length;i++){
+		int symbolsDecoded = 0;
+
+		// Handle single-symbol case: tree root is internal with leaf as left child only
+		boolean singleSymbol = (huffman_tree.get_left() != null && huffman_tree.get_right() == null
+				&& huffman_tree.get_left().get_msg() != -1);
+
+		for (int i=0;i<code_bin.length && symbolsDecoded < totalSymbols;i++){
 			int j = 0;
-			if (code_bin[i]<0) code_bin[i] += 256;
-			while (j<8){
-				if (curr.get_msg()!=-1){
-					output.write(curr.get_msg()+"\n");
-					curr = huffman_tree;
-				}
-				else{
-					int next_bit = (code_bin[i]>>j) & 0x1;
-					if (next_bit==1)
-						curr = curr.get_right();
-					else
-						curr = curr.get_left();
+			int b = code_bin[i] & 0xFF;
+			while (j<8 && symbolsDecoded < totalSymbols){
+				if (singleSymbol) {
+					// For single-symbol trees, every '0' bit decodes one symbol
+					int next_bit = (b>>j) & 0x1;
+					if (next_bit==0) {
+						output.write(huffman_tree.get_left().get_msg()+"\n");
+						symbolsDecoded++;
+					}
 					j++;
+				} else {
+					if (curr.get_msg()!=-1){
+						output.write(curr.get_msg()+"\n");
+						symbolsDecoded++;
+						curr = huffman_tree;
+					}
+					else{
+						int next_bit = (b>>j) & 0x1;
+						if (next_bit==1)
+							curr = curr.get_right();
+						else
+							curr = curr.get_left();
+						j++;
+					}
 				}
 			}
-			if (i==code_bin.length-1 && j==8)
-				output.write(curr.get_msg()+"\n");
+		}
+		// Handle case where last symbol ends exactly at the last bit
+		if (!singleSymbol && curr.get_msg()!=-1 && symbolsDecoded < totalSymbols){
+			output.write(curr.get_msg()+"\n");
+			symbolsDecoded++;
 		}
 		output.close();
 		System.out.println("Done.\n");

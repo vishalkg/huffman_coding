@@ -14,13 +14,16 @@ public class encoder {
 
 	private static void fillNwrite_code_table(Node huffman_tree, String code, String[] code_table, BufferedWriter output) throws IOException {
 		if (huffman_tree.get_msg() != -1){
+			if (code.isEmpty()) code = "0";
 			code_table[huffman_tree.get_msg()] = code;
 			output.write(huffman_tree.get_msg()+" "+code+"\n");
 			return;
 		}
 		else{
-			fillNwrite_code_table(huffman_tree.get_left(),code+"0",code_table,output);
-			fillNwrite_code_table(huffman_tree.get_right(),code+"1",code_table,output);
+			if (huffman_tree.get_left()!=null)
+				fillNwrite_code_table(huffman_tree.get_left(),code+"0",code_table,output);
+			if (huffman_tree.get_right()!=null)
+				fillNwrite_code_table(huffman_tree.get_right(),code+"1",code_table,output);
 		}
 	}
 	
@@ -30,16 +33,22 @@ public class encoder {
 		for (int i=0;i<freq_data.size();i++){
 			String symbol = code_table[freq_data.get(i)];
 			for (int j=0;j<symbol.length();j++){
-				buff.set(bitIndex);
-				if (symbol.charAt(j) == '0')
-					buff.clear(bitIndex);
+				if (symbol.charAt(j) == '1')
+					buff.set(bitIndex);
 				bitIndex++;
 			}
 		}
-		return buff.toByteArray();
+		if (bitIndex == 0) return new byte[0];
+		int numBytes = (bitIndex + 7) / 8;
+		byte[] result = buff.toByteArray();
+		if (result.length < numBytes) {
+			byte[] padded = new byte[numBytes];
+			System.arraycopy(result, 0, padded, 0, result.length);
+			return padded;
+		}
+		return result;
 	}
 
-	@SuppressWarnings("resource")
 	public static void main (String[] args) throws InterruptedException, IOException {
 		/**Read the input file and build the frequency table**/
 		File input_file = null;
@@ -51,14 +60,32 @@ public class encoder {
 		}
 
 		input_file = new File(args[0]);
-		BufferedReader reader = new BufferedReader(new FileReader(input_file));
-		System.out.println("Reading input file ... ");
-		String line;
 		ArrayList<Integer> freq_data = new ArrayList<>();
-		while ((line = reader.readLine())!=null) {
-			if (!line.equals("")) {
-				freq_data.add(Integer.parseInt(line.toString()));
+		try (BufferedReader reader = new BufferedReader(new FileReader(input_file))) {
+			System.out.println("Reading input file ... ");
+			String line;
+			int lineNum = 0;
+			while ((line = reader.readLine())!=null) {
+				lineNum++;
+				if (!line.equals("")) {
+					try {
+						int val = Integer.parseInt(line.trim());
+						if (val < 0) {
+							System.out.println("Error: Negative value " + val + " at line " + lineNum + ". Only non-negative integers are supported.");
+							return;
+						}
+						freq_data.add(val);
+					} catch (NumberFormatException e) {
+						System.out.println("Error: Invalid integer \"" + line + "\" at line " + lineNum + ". Each line must contain a non-negative integer.");
+						return;
+					}
+				}
 			}
+		}
+
+		if (freq_data.isEmpty()) {
+			System.out.println("Input file is empty or contains no valid data.");
+			return;
 		}
 
 		int[] freq_table = Gen_huffman_code.build_freq_table(freq_data);
@@ -72,6 +99,7 @@ public class encoder {
 		Arrays.fill(code_table, "-1");
 		File code_table_out = new File("code_table.txt");
 		BufferedWriter output = new BufferedWriter(new FileWriter(code_table_out));
+		output.write(freq_data.size()+"\n");
 		fillNwrite_code_table(huffman_tree,"",code_table,output);
 		output.close();
 		System.out.print("Done.\n");
