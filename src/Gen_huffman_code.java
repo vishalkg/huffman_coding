@@ -9,15 +9,17 @@ import java.util.Collections;
 public class Gen_huffman_code {
 
 	public static int count;
-	public static void gen_codes(Node n, String code){
-		//System.out.println("Curr Node Freq: "+n.get_freq());
+	public static void gen_codes(Node n, StringBuilder code){
 		if (n.get_msg() != -1){
-			//System.out.println(n.get_msg()+"==>"+code);
 			return;
 		}
 		else{
-			gen_codes(n.get_left(),code+"0");
-			gen_codes(n.get_right(),code+"1");
+			code.append('0');
+			gen_codes(n.get_left(), code);
+			code.setLength(code.length() - 1);
+			code.append('1');
+			gen_codes(n.get_right(), code);
+			code.setLength(code.length() - 1);
 		}
 	}
 
@@ -33,7 +35,7 @@ public class Gen_huffman_code {
 		}
 
 		/** Handle single-symbol case **/
-		if (min_4Wayheap.heap_size == 4) {
+		if (min_4Wayheap.getSize() == 4) {
 			Node leaf = min_4Wayheap.get_root();
 			Node internal = new Node(leaf.get_freq(), -1);
 			internal.set_left(leaf);
@@ -43,20 +45,14 @@ public class Gen_huffman_code {
 
 		/** Now we have a min heap of trees having single nodes only	**
 		 ** Now we will combine all to build a single huffman tree		**/
-		while (min_4Wayheap.heap_size != 4){
+		while (min_4Wayheap.getSize() != 4){
 			Node internal = new Node(0,-1);
 			internal.set_left(min_4Wayheap.del_min());internal.get_left().set_parent(internal);
 			internal.set_right(min_4Wayheap.del_min());internal.get_right().set_parent(internal);
 			internal.set_freq(internal.get_left().get_freq()+internal.get_right().get_freq());
-			/**
-			System.out.println(internal.get_left().get_freq()+
-					":"+internal.get_left().get_msg()+
-					"|"+internal.get_right().get_freq()+
-					":"+internal.get_right().get_msg());
-			 **/
 			min_4Wayheap.insert(internal);
 		}
-		String code = "";
+		StringBuilder code = new StringBuilder();
 		gen_codes(min_4Wayheap.get_root(),code);
 		return min_4Wayheap.get_root();
 	}
@@ -88,15 +84,9 @@ public class Gen_huffman_code {
 			internal.set_left(min_pairingheap.del_min());internal.get_left().set_parent(internal);
 			internal.set_right(min_pairingheap.del_min());internal.get_right().set_parent(internal);
 			internal.set_freq(internal.get_left().get_freq()+internal.get_right().get_freq());
-			/**
-			System.out.println(internal.get_left().get_freq()+
-					":"+internal.get_left().get_msg()+
-					"|"+internal.get_right().get_freq()+
-					":"+internal.get_right().get_msg());
-			 **/
 			min_pairingheap.insert(internal);
 		}
-		String code = "";
+		StringBuilder code = new StringBuilder();
 		gen_codes(min_pairingheap.get_root().get_node(),code);
 		return min_pairingheap.get_root().get_node();
 	}
@@ -113,7 +103,7 @@ public class Gen_huffman_code {
 		}
 
 		/** Handle single-symbol case **/
-		if (min_heap.heap_size == 1) {
+		if (min_heap.getSize() == 1) {
 			Node leaf = min_heap.get_root();
 			Node internal = new Node(leaf.get_freq(), -1);
 			internal.set_left(leaf);
@@ -123,20 +113,14 @@ public class Gen_huffman_code {
 
 		/** Now we have a min heap of trees having single nodes only	**
 		 ** Now we will combine all to build a single huffman tree		**/
-		while (min_heap.heap_size != 1){
+		while (min_heap.getSize() != 1){
 			Node internal = new Node(0,-1);
 			internal.set_left(min_heap.del_min());internal.get_left().set_parent(internal);
 			internal.set_right(min_heap.del_min());internal.get_right().set_parent(internal);
 			internal.set_freq(internal.get_left().get_freq()+internal.get_right().get_freq());
-			/**
-			System.out.println(internal.get_left().get_freq()+
-					":"+internal.get_left().get_msg()+
-					"|"+internal.get_right().get_freq()+
-					":"+internal.get_right().get_msg());
-			 **/
 			min_heap.insert(internal);
 		}
-		String code = "";
+		StringBuilder code = new StringBuilder();
 		gen_codes(min_heap.get_root(),code);
 		return min_heap.get_root();
 	}

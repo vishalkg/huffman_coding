@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
-public class decoder {
+public class Decoder {
 
 	public static void add_node(Node huff, int msg, String code){
 		if (code.length()==1){

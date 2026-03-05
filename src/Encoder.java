@@ -10,20 +10,26 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collections;
 
-public class encoder {
+public class Encoder {
 
-	private static void fillNwrite_code_table(Node huffman_tree, String code, String[] code_table, BufferedWriter output) throws IOException {
+	private static void fillNwrite_code_table(Node huffman_tree, StringBuilder code, String[] code_table, BufferedWriter output) throws IOException {
 		if (huffman_tree.get_msg() != -1){
-			if (code.isEmpty()) code = "0";
-			code_table[huffman_tree.get_msg()] = code;
-			output.write(huffman_tree.get_msg()+" "+code+"\n");
+			if (code.length() == 0) code.append('0');
+			code_table[huffman_tree.get_msg()] = code.toString();
+			output.write(huffman_tree.get_msg()+" "+code.toString()+"\n");
 			return;
 		}
 		else{
-			if (huffman_tree.get_left()!=null)
-				fillNwrite_code_table(huffman_tree.get_left(),code+"0",code_table,output);
-			if (huffman_tree.get_right()!=null)
-				fillNwrite_code_table(huffman_tree.get_right(),code+"1",code_table,output);
+			if (huffman_tree.get_left()!=null) {
+				code.append('0');
+				fillNwrite_code_table(huffman_tree.get_left(),code,code_table,output);
+				code.setLength(code.length() - 1);
+			}
+			if (huffman_tree.get_right()!=null) {
+				code.append('1');
+				fillNwrite_code_table(huffman_tree.get_right(),code,code_table,output);
+				code.setLength(code.length() - 1);
+			}
 		}
 	}
 	
@@ -100,15 +106,9 @@ public class encoder {
 		File code_table_out = new File("code_table.txt");
 		BufferedWriter output = new BufferedWriter(new FileWriter(code_table_out));
 		output.write(freq_data.size()+"\n");
-		fillNwrite_code_table(huffman_tree,"",code_table,output);
+		fillNwrite_code_table(huffman_tree,new StringBuilder(),code_table,output);
 		output.close();
 		System.out.print("Done.\n");
-
-		/**
-		for(int i=0;i<code_table.length;i++)
-			if (code_table[i]!="-1")
-				System.out.println(i+" ==> "+code_table[i]);
-		 **/
 
 		File encoded_out = new File("encoded.bin");
 		FileOutputStream fos = new FileOutputStream(encoded_out); 

@@ -1,4 +1,4 @@
-all: Node.class PairNode.class BinaryHeap.class PairingHeap.class D_aryHeap.class Gen_huffman_code.class encoder.class decoder.class
+all: Node.class PairNode.class BinaryHeap.class PairingHeap.class D_aryHeap.class Gen_huffman_code.class Encoder.class Decoder.class
 
 Node.class: Node.java
 	javac -d . -classpath . Node.java
@@ -18,12 +18,12 @@ D_aryHeap.class: D_aryHeap.java
 Gen_huffman_code.class: Gen_huffman_code.java
 	javac -d . -classpath . Gen_huffman_code.java
 
-encoder.class: encoder.java
-	javac -d . -classpath . encoder.java
+Encoder.class: Encoder.java
+	javac -d . -classpath . Encoder.java
 
-decoder.class: decoder.java
-	javac -d . -classpath . decoder.java
+Decoder.class: Decoder.java
+	javac -d . -classpath . Decoder.java
 
 clean:
 	rm -rf ./*.class
-	rm encoded.bin decoded.txt code_table.txt
+	rm -f encoded.bin decoded.txt code_table.txt
